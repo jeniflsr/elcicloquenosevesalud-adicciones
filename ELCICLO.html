@@ -1923,21 +1923,8 @@
   }
 
   function saveQuizResult(score, maxScore, nivel) {
-    const data = {
-      score: score,
-      maxScore: maxScore,
-      nivel: nivel,
-      answers: answers,
-      timestamp: new Date().toISOString()
-    };
-
-    // Enviar a servidor PHP
-    fetch('procesar_quiz.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    })
-    .catch(err => console.log('Resultado guardado localmente'));
+    // Resultado calculado y mostrado localmente (sin servidor)
+    console.log('Quiz completado:', { score, maxScore, nivel, timestamp: new Date().toISOString() });
   }
 
   function resetQuiz() {
