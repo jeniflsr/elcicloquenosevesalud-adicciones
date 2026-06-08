@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Ciclo que No Se Ve — Dentro de las Adicciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:    #f7f4ee;
+    --paper:    #fdfaf5;
+    --sage:     #4a7c6f;
+    --sage-lt:  #6ba090;
+    --moss:     #2d5a4e;
+    --teal:     #3b8a7a;
+    --teal-lt:  #a8d5cb;
+    --mint:     #e2f0ec;
+    --gold:     #c9933a;
+    --sand:     #d4b896;
+    --stone:    #7a8a84;
+    --ink:      #1c2b28;
+    --shadow:   rgba(45,90,78,0.12);
+    --border:   rgba(74,124,111,0.2);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+
+  /* ─── NAVBAR ────────────────────────────────────── */
+  .navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 8000;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    background: rgba(253, 250, 245, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  }
+
+  .navbar.scrolled {
+    border-color: var(--border);
+    box-shadow: 0 2px 24px rgba(45,90,78,0.07);
+    background: rgba(253, 250, 245, 0.97);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--moss);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .nav-logo span { color: var(--teal); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 0.45rem 0.9rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--stone);
+    text-decoration: none;
+    border-radius: 100px;
+    transition: color 0.25s, background 0.25s;
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: var(--moss);
+    background: rgba(74,124,111,0.1);
+  }
+
+  .nav-cta {
+    background: var(--moss) !important;
+    color: var(--cream) !important;
+    padding: 0.5rem 1.2rem !important;
+    letter-spacing: 0.18em !important;
+    transition: background 0.25s, transform 0.2s !important;
+  }
+
+  .nav-cta:hover {
+    background: var(--teal) !important;
+    transform: translateY(-1px);
+  }
+
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 6px;
+  }
+
+  .nav-toggle span {
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--moss);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  @media (max-width: 768px) {
+    .nav-links {
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      background: rgba(253, 250, 245, 0.98);
+      backdrop-filter: blur(16px);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 1rem 1.5rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(45,90,78,0.1);
+      transform: translateY(-110%);
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-links.open { transform: translateY(0); }
+
+    .nav-links a {
+      padding: 0.8rem 1rem;
+      font-size: 0.88rem;
+      border-radius: 6px;
+    }
+
+    .nav-cta { margin-top: 0.5rem; text-align: center; }
+
+    .nav-toggle { display: flex; }
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    font-size: 21px;
+    overflow-x: hidden;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.25;
+  }
+
+  /* ─── HERO ─────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, #e8f5f0 0%, #f7f4ee 50%, #edf5f2 100%);
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(74,124,111,0.1) 0%, transparent 70%);
+  }
+
+  .hero-orbit {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(74,124,111,0.15);
+    animation: rotate-slow linear infinite;
+  }
+  .orbit-1 { width: 480px; height: 480px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 44s; }
+  .orbit-2 { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 66s; animation-direction: reverse; border-color: rgba(74,124,111,0.08); }
+  .orbit-3 { width: 920px; height: 920px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 95s; border-color: rgba(74,124,111,0.04); }
+
+  @keyframes rotate-slow {
+    from { transform: translate(-50%,-50%) rotate(0deg); }
+    to   { transform: translate(-50%,-50%) rotate(360deg); }
+  }
+
+  .orbit-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    top: -4px; left: 50%;
+    box-shadow: 0 0 12px var(--teal);
+  }
+
+  .hero-leaf {
+    position: absolute;
+    font-size: 4rem;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+  .hero-leaf:nth-child(1) { top: 10%; left: 8%; transform: rotate(-20deg); font-size: 6rem; }
+  .hero-leaf:nth-child(2) { bottom: 15%; right: 7%; transform: rotate(15deg); font-size: 5rem; }
+  .hero-leaf:nth-child(3) { top: 60%; left: 5%; transform: rotate(30deg); }
+  .hero-leaf:nth-child(4) { top: 20%; right: 10%; transform: rotate(-10deg); }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-eyebrow {
+    font-family: 'Jost', sans-serif;
+    font-weight: 500;
+    font-size: 1.2rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fade-up 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 11vw, 9.5rem);
+    font-weight: 400;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    color: var(--moss);
+    opacity: 0;
+    animation: fade-up 1s 0.6s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--teal);
+  }
+
+  .hero-subtitle {
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--stone);
+    max-width: 40ch;
+    margin: 0 auto 3rem;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fade-up 1s 0.9s forwards;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(74,124,111,0.1);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.6rem 1.4rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    opacity: 0;
+    animation: fade-up 1s 1.1s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--stone);
+    font-size: 0.82rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fade-up 1s 1.5s forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--teal), transparent);
+    animation: scroll-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scroll-pulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── INTRO ─────────────────────────────────────── */
+  .intro {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 8rem 2rem 6rem;
+    text-align: center;
+  }
+
+  .intro p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 3.2vw, 2.1rem);
+    font-weight: 400;
+    line-height: 1.9;
+    color: var(--stone);
+  }
+
+  .intro p strong {
+    font-weight: 700;
+    color: var(--moss);
+  }
+
+  .intro p em {
+    font-style: italic;
+    color: var(--teal);
+  }
+
+  /* ─── DIVIDER ───────────────────────────────────── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--teal-lt)); }
+  .divider-line.rev { background: linear-gradient(to left, transparent, var(--teal-lt)); }
+  .divider-symbol { color: var(--sage); font-size: 1.15rem; opacity: 0.6; }
+
+  /* ─── SECTION LABELS ────────────────────────────── */
+  .section-label {
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.9rem, 6.5vw, 4.8rem);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--moss);
+  }
+
+  .section-intro {
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--stone);
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+    max-width: 50ch;
+    margin: 0 auto 5rem;
+  }
+
+  /* ─── CYCLE VISUAL ──────────────────────────────── */
+  .cycle-section {
+    padding: 8rem 2rem;
+    text-align: center;
+    background: linear-gradient(180deg, var(--paper) 0%, #edf5f1 50%, var(--paper) 100%);
+  }
+
+  .cycle-wheel {
+    position: relative;
+    width: min(560px, 90vw);
+    height: min(560px, 90vw);
+    margin: 0 auto;
+  }
+
+  .cycle-center {
+    position: absolute;
+    inset: 50%;
+    transform: translate(-50%,-50%);
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d6ede8, #c0e0d8);
+    border: 1px solid rgba(74,124,111,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    box-shadow: 0 4px 24px rgba(74,124,111,0.15);
+  }
+
+  .cycle-center-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--moss);
+    text-align: center;
+    line-height: 1.4;
+    padding: 0.5rem;
+  }
+
+  .cycle-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed rgba(74,124,111,0.2);
+    animation: rotate-slow 60s linear infinite;
+  }
+
+  .cycle-step {
+    position: absolute;
+    width: 130px;
+    text-align: center;
+    transform-origin: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .cycle-step:hover .step-bubble { background: var(--sage); border-color: var(--teal); box-shadow: 0 4px 20px rgba(74,124,111,0.3); }
+  .cycle-step:hover .step-bubble span { filter: brightness(10); }
+  .cycle-step:hover .step-label { color: var(--moss); }
+
+  .step-bubble {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: rgba(74,124,111,0.1);
+    border: 1px solid rgba(74,124,111,0.35);
+    margin: 0 auto 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 12px rgba(74,124,111,0.08);
+  }
+
+  .step-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--stone);
+    line-height: 1.3;
+    transition: color 0.3s;
+  }
+
+  .step-number {
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    color: var(--teal);
+    margin-bottom: 0.2rem;
+    font-family: 'Jost', sans-serif;
+    font-weight: 500;
+  }
+
+  .step-1 { top: -30px; left: 50%; transform: translateX(-50%); }
+  .step-2 { top: 18%; right: -55px; }
+  .step-3 { bottom: 18%; right: -55px; }
+  .step-4 { bottom: -30px; left: 50%; transform: translateX(-50%); }
+  .step-5 { bottom: 18%; left: -55px; }
+  .step-6 { top: 18%; left: -55px; }
+
+  .cycle-detail {
+    max-width: 600px;
+    margin: 5rem auto 0;
+    min-height: 120px;
+    padding: 2rem 2.5rem;
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(74,124,111,0.05), rgba(168,213,203,0.08));
+    border-radius: 4px;
+    text-align: left;
+    transition: all 0.4s ease;
+    opacity: 0;
+    box-shadow: 0 4px 30px rgba(74,124,111,0.08);
+  }
+
+  .cycle-detail.visible { opacity: 1; }
+
+  .detail-emotion {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.1rem;
+    font-style: italic;
+    color: var(--teal);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .detail-body {
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: var(--stone);
+    letter-spacing: 0.03em;
+    font-weight: 400;
+  }
+
+  /* ─── EMOTION CARDS ─────────────────────────────── */
+  .emotions-section {
+    padding: 8rem 2rem;
+    background: linear-gradient(to bottom, var(--paper), var(--mint), var(--paper));
+  }
+
+  .emotions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    max-width: 1100px;
+    margin: 4rem auto 0;
+    background: rgba(74,124,111,0.1);
+  }
+
+  .emotion-card {
+    background: var(--paper);
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.4s ease;
+  }
+
+  .emotion-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(to right, var(--teal), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .emotion-card:hover { background: #eef8f5; }
+  .emotion-card:hover::before { transform: scaleX(1); }
+
+  .card-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+
+  .card-emotion-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    color: var(--moss);
+  }
+
+  .card-tag {
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1rem;
+  }
+
+  .card-description {
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--stone);
+    line-height: 1.85;
+  }
+
+  .card-quote {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: rgba(122,138,132,0.7);
+    line-height: 1.6;
+  }
+
+  /* ─── WHAT NO ONE SEES ──────────────────────────── */
+  .invisible-section {
+    padding: 8rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .invisible-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.1rem, 7.5vw, 5.8rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin-bottom: 4rem;
+    text-align: center;
+    color: var(--moss);
+  }
+
+  .invisible-title span {
+    display: block;
+    font-style: italic;
+    color: var(--teal);
+  }
+
+  .invisible-list { display: flex; flex-direction: column; gap: 0; }
+
+  .invisible-item {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 2rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid rgba(74,124,111,0.1);
+    align-items: start;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .invisible-item.revealed { opacity: 1; transform: translateX(0); }
+
+  .invisible-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: rgba(74,124,111,0.25);
+    line-height: 1;
+    padding-top: 0.2rem;
+  }
+
+  .invisible-text h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    color: var(--moss);
+  }
+
+  .invisible-text p { font-size: 1.1rem; font-weight: 400; color: var(--stone); line-height: 1.9; }
+
+  /* ─── QUOTE BREAK ───────────────────────────────── */
+  .quote-break {
+    padding: 7rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #dceee9, #e8f5f0, #dceee9);
+  }
+
+  .quote-break::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(74,124,111,0.08) 0%, transparent 70%);
+  }
+
+  .big-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.5;
+    max-width: 28ch;
+    margin: 0 auto;
+    color: var(--moss);
+    position: relative;
+  }
+
+  .big-quote::before {
+    content: '"';
+    position: absolute;
+    top: -1.5rem; left: -1rem;
+    font-size: 6rem;
+    color: rgba(74,124,111,0.12);
+    font-style: normal;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .quote-attr {
+    margin-top: 2rem;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sage);
+    position: relative;
+  }
+
+  /* ─── PATH FORWARD ──────────────────────────────── */
+  .path-section {
+    padding: 8rem 2rem;
+    background: var(--paper);
+  }
+
+  .path-section .section-title { text-align: center; margin-bottom: 0.5rem; }
+
+  .path-intro {
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--stone);
+    max-width: 50ch;
+    margin: 0 auto 4rem;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+  }
+
+  .path-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    max-width: 940px;
+    margin: 0 auto;
+  }
+
+  .path-card {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    position: relative;
+    background: linear-gradient(135deg, rgba(74,124,111,0.04), transparent);
+    border-radius: 2px;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .path-card:hover { box-shadow: 0 8px 32px rgba(74,124,111,0.12); transform: translateY(-2px); }
+
+  .path-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 40px; height: 2px;
+    background: var(--teal);
+  }
+
+  .path-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+
+  .path-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    color: var(--moss);
+  }
+
+  .path-desc { font-size: 1.08rem; font-weight: 400; color: var(--stone); line-height: 1.85; }
+
+  /* ─── CLOSING ───────────────────────────────────── */
+  .closing {
+    padding: 8rem 2rem 6rem;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .closing-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.9rem, 6.5vw, 4.8rem);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+    color: var(--moss);
+  }
+
+  .closing-title em { font-style: italic; color: var(--teal); }
+
+  .closing-body { font-size: 1.15rem; font-weight: 400; color: var(--stone); line-height: 2; margin-bottom: 3rem; }
+
+  .cta-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sage);
+    border: 1px solid var(--border);
+    padding: 1rem 2.5rem;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .cta-line:hover {
+    background: rgba(74,124,111,0.08);
+    border-color: var(--sage);
+    color: var(--moss);
+  }
+
+  /* ─── QUIZ EVALUACIÓN ────────────────────────────── */
+  .quiz-section {
+    padding: 8rem 2rem 6rem;
+    background: linear-gradient(180deg, #f7f4ee 0%, #fdfaf5 100%);
+  }
+
+  .quiz-section .section-label { text-align: center; }
+  .quiz-section .section-title { margin-bottom: 0.5rem; }
+
+  .quiz-intro {
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--stone);
+    max-width: 60ch;
+    margin: 0 auto 3.5rem;
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+  }
+
+  .quiz-container {
+    max-width: 700px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    border-radius: 2px;
+  }
+
+  .quiz-progress {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 3rem;
+    justify-content: center;
+  }
+
+  .progress-bar {
+    height: 3px;
+    width: 2rem;
+    background: rgba(74,124,111,0.15);
+    border-radius: 1px;
+    transition: background 0.3s;
+  }
+
+  .progress-bar.active { background: var(--teal); }
+
+  .quiz-question {
+    display: none;
+  }
+
+  .quiz-question.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .quiz-q-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--moss);
+    margin-bottom: 2rem;
+    line-height: 1.4;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .quiz-option {
+    position: relative;
+  }
+
+  .quiz-option input {
+    display: none;
+  }
+
+  .quiz-option label {
+    display: block;
+    padding: 1.2rem 1.5rem;
+    background: #fdfaf5;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1.05rem;
+    color: var(--stone);
+  }
+
+  .quiz-option input:checked + label {
+    background: var(--teal-lt);
+    border-color: var(--teal);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .quiz-option label:hover {
+    background: #f0ede8;
+    border-color: var(--sage-lt);
+  }
+
+  .quiz-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    justify-content: space-between;
+  }
+
+  .quiz-btn {
+    padding: 0.9rem 2rem;
+    border: 1px solid var(--border);
+    background: #fdfaf5;
+    color: var(--moss);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .quiz-btn:hover {
+    background: var(--teal);
+    color: white;
+    border-color: var(--teal);
+  }
+
+  .quiz-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .quiz-btn-prev { flex: 0; }
+  .quiz-btn-next { flex: 1; }
+
+  .quiz-result {
+    display: none;
+    text-align: center;
+  }
+
+  .quiz-result.show {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .result-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-nivel {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+
+  .result-score {
+    font-size: 1.1rem;
+    color: var(--stone);
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+  }
+
+  .result-mensaje {
+    background: rgba(74,124,111,0.08);
+    padding: 1.8rem;
+    border-left: 3px solid var(--teal);
+    margin-bottom: 2rem;
+    text-align: left;
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .result-btn {
+    padding: 0.9rem 2.5rem;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+
+  .result-btn:hover { background: var(--sage); }
+
+  /* ─── RECURSOS ──────────────────────────────────── */
+  .recursos-section {
+    padding: 8rem 2rem 6rem;
+    background: linear-gradient(180deg, var(--paper) 0%, #edf5f1 100%);
+  }
+
+  .recursos-section .section-title { text-align: center; margin-bottom: 0.5rem; }
+
+  .recursos-intro {
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--stone);
+    max-width: 50ch;
+    margin: 0 auto 3.5rem;
+    line-height: 1.85;
+    letter-spacing: 0.04em;
+  }
+
+  .recursos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    max-width: 1100px;
+    margin: 0 auto 5rem;
+  }
+
+  .recurso-card {
+    border: 1px solid var(--border);
+    padding: 1.8rem 1.8rem 1.5rem;
+    background: rgba(255,255,255,0.7);
+    position: relative;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    border-radius: 2px;
+  }
+
+  .recurso-card:hover {
+    box-shadow: 0 8px 32px rgba(74,124,111,0.15);
+    transform: translateY(-3px);
+    border-color: var(--sage-lt);
+  }
+
+  .recurso-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(to bottom, var(--teal), var(--sage));
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.3s ease;
+  }
+
+  .recurso-card:hover::before { transform: scaleY(1); }
+
+  .recurso-tipo {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+  }
+
+  .recurso-nombre {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--moss);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .recurso-desc {
+    font-size: 1rem;
+    color: var(--stone);
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  .recurso-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--sage);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+  }
+
+  .recurso-link::after { content: '→'; transition: transform 0.2s; }
+  .recurso-card:hover .recurso-link::after { transform: translateX(4px); }
+
+  /* ─── BIBLIOGRAFÍA ───────────────────────────────── */
+  .biblio-section {
+    padding: 5rem 2rem 6rem;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .biblio-label {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+  }
+
+  .biblio-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 5vw, 3.5rem);
+    font-weight: 600;
+    color: var(--moss);
+    margin-bottom: 3rem;
+    line-height: 1.15;
+  }
+
+  .biblio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid rgba(74,124,111,0.12);
+  }
+
+  .biblio-item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1.2rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid rgba(74,124,111,0.08);
+    align-items: baseline;
+    transition: background 0.2s;
+  }
+
+  .biblio-item:hover { background: rgba(74,124,111,0.03); margin: 0 -1rem; padding: 1.6rem 1rem; }
+
+  .biblio-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 300;
+    color: rgba(74,124,111,0.3);
+  }
+
+  .biblio-ref {
+    font-size: 1rem;
+    color: var(--stone);
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+  }
+
+  .biblio-ref strong {
+    color: var(--moss);
+    font-weight: 600;
+  }
+
+  .biblio-ref a {
+    color: var(--teal);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(74,124,111,0.25);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .biblio-ref a:hover {
+    color: var(--moss);
+    border-color: var(--moss);
+  }
+
+  /* ─── FOOTER ────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: rgba(122,138,132,0.55);
+    background: var(--mint);
+  }
+
+  /* ─── RESPONSIVE ────────────────────────────────── */
+  @media (max-width: 620px) {
+    .cycle-wheel { width: 90vw; height: 90vw; }
+    .cycle-step { width: 90px; }
+    .step-1 { top: -20px; }
+    .step-4 { bottom: -20px; }
+    .step-2 { right: -40px; }
+    .step-3 { right: -40px; }
+    .step-5 { left: -40px; }
+    .step-6 { left: -40px; }
+    .step-bubble { width: 46px; height: 46px; font-size: 1.5rem; }
+    .step-label { font-size: 0.9rem; }
+    .cycle-center { width: 90px; height: 90px; }
+    .cycle-center-text { font-size: 0.62rem; }
+    .invisible-item { grid-template-columns: 35px 1fr; gap: 1rem; }
+    .form-card { padding: 1.5rem; }
+    .check-group { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<nav class="navbar" id="navbar">
+  <a data-target="inicio" class="nav-logo">El Ciclo que <span>No Se Ve</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a data-target="ciclo">El Ciclo</a></li>
+    <li><a data-target="emociones">Emociones</a></li>
+    <li><a data-target="autodiagnostico">Autodiagnóstico</a></li>
+    <li><a data-target="recursos">Recursos</a></li>
+    <li><a data-target="autodiagnostico" class="nav-cta">Hacer quiz</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-orbit orbit-1"><div class="orbit-dot"></div></div>
+  <div class="hero-orbit orbit-2"></div>
+  <div class="hero-orbit orbit-3"></div>
+  <div class="hero-leaf">🌿</div>
+  <div class="hero-leaf">🌱</div>
+  <div class="hero-leaf">🍃</div>
+  <div class="hero-leaf">🌾</div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Comprensión · Salud · Recuperación</p>
+    <h1 class="hero-title">El ciclo<br><em>que no se ve</em></h1>
+    <p class="hero-subtitle">Dentro de las adicciones vive un paisaje emocional invisible. Comprender es el primer paso hacia la salud.</p>
+    <div class="hero-pill">🌿 Un recurso de bienestar y empatía</div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Explorar</span>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="intro">
+  <p>
+    Cuando hablamos de adicciones, solemos ver solo lo externo:<br>
+    la sustancia, la conducta, la pérdida. <em>Pero debajo de todo eso</em><br>
+    hay un mundo emocional que pocas veces se nombra.<br><br>
+    Un mundo hecho de <strong>dolor silencioso</strong>, de búsqueda desesperada de alivio,<br>
+    de vergüenza que se alimenta a sí misma.<br><br>
+    Este es ese ciclo. <em>El que no se ve.</em>
+  </p>
+</section>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-symbol">◈</div>
+  <div class="divider-line rev"></div>
+</div>
+
+<!-- CYCLE SECTION -->
+<section class="cycle-section" id="ciclo">
+  <p class="section-label">El mecanismo interior</p>
+  <h2 class="section-title">Cómo se mueve el ciclo</h2>
+  <p class="section-intro">Toca cada etapa para entender las emociones que la habitan.</p>
+
+  <div class="cycle-wheel">
+    <div class="cycle-ring"></div>
+    <div class="cycle-center">
+      <p class="cycle-center-text">el<br>ciclo<br>continúa</p>
+    </div>
+
+    <div class="cycle-step step-1" onclick="showDetail(0)">
+      <div class="step-number">01</div>
+      <div class="step-bubble"><span>💧</span></div>
+      <div class="step-label">Malestar<br>emocional</div>
+    </div>
+    <div class="cycle-step step-2" onclick="showDetail(1)">
+      <div class="step-number">02</div>
+      <div class="step-bubble"><span>🔥</span></div>
+      <div class="step-label">Deseo<br>intenso</div>
+    </div>
+    <div class="cycle-step step-3" onclick="showDetail(2)">
+      <div class="step-number">03</div>
+      <div class="step-bubble"><span>🌫</span></div>
+      <div class="step-label">Consumo<br>o conducta</div>
+    </div>
+    <div class="cycle-step step-4" onclick="showDetail(3)">
+      <div class="step-number">04</div>
+      <div class="step-bubble"><span>⚡</span></div>
+      <div class="step-label">Alivio<br>temporal</div>
+    </div>
+    <div class="cycle-step step-5" onclick="showDetail(4)">
+      <div class="step-number">05</div>
+      <div class="step-bubble"><span>🩹</span></div>
+      <div class="step-label">Culpa y<br>vergüenza</div>
+    </div>
+    <div class="cycle-step step-6" onclick="showDetail(5)">
+      <div class="step-number">06</div>
+      <div class="step-bubble"><span>🔄</span></div>
+      <div class="step-label">Vuelta al<br>inicio</div>
+    </div>
+  </div>
+
+  <div class="cycle-detail" id="cycleDetail">
+    <div class="detail-emotion" id="detailEmotion"></div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+</section>
+
+<!-- EMOTIONS CARDS -->
+<section class="emotions-section" id="emociones">
+  <div style="text-align:center">
+    <p class="section-label">El mapa emocional</p>
+    <h2 class="section-title">Las emociones que impulsan el ciclo</h2>
+    <p class="section-intro">
+      No es debilidad de carácter. Es un sistema emocional que aprendió<br>
+      a sobrevivir de la única manera que conocía.
+    </p>
+  </div>
+
+  <div class="emotions-grid">
+    <div class="emotion-card">
+      <span class="card-icon">🌑</span>
+      <div class="card-tag">Detonante primario</div>
+      <h3 class="card-emotion-name">El vacío</h3>
+      <p class="card-description">Muchas adicciones nacen de una sensación de vacío interior difícil de nombrar. No es tristeza exactamente, ni aburrimiento. Es una ausencia que duele. La persona busca llenarlo con lo que sea que funcione, aunque sea por un momento.</p>
+      <p class="card-quote">"Sentía que faltaba algo, pero no sabía qué. Solo sé que cuando lo usaba, esa sensación desaparecía."</p>
+    </div>
+    <div class="emotion-card">
+      <span class="card-icon">🌊</span>
+      <div class="card-tag">Motor del ciclo</div>
+      <h3 class="card-emotion-name">La ansiedad</h3>
+      <p class="card-description">La ansiedad crónica sin herramientas de regulación emocional es uno de los terrenos más fértiles para que una adicción se desarrolle. La sustancia o conducta se convierte en la única forma conocida de bajar esa marea interna.</p>
+      <p class="card-quote">"Era una tensión constante que no podía apagar. Lo único que la callaba era eso."</p>
+    </div>
+    <div class="emotion-card">
+      <span class="card-icon">💔</span>
+      <div class="card-tag">La raíz profunda</div>
+      <h3 class="card-emotion-name">El dolor no procesado</h3>
+      <p class="card-description">Traumatismos, pérdidas, abandono, maltrato. Emociones que no pudieron expresarse ni sanarse. La adicción no es el problema original: es la respuesta a un dolor que no tuvo otro lugar adonde ir.</p>
+      <p class="card-quote">"Era más fácil no sentir que enfrentar todo lo que había acumulado adentro."</p>
+    </div>
+    <div class="emotion-card">
+      <span class="card-icon">⚠️</span>
+      <div class="card-tag">La trampa central</div>
+      <h3 class="card-emotion-name">La vergüenza</h3>
+      <p class="card-description">La vergüenza es el combustible más poderoso del ciclo. "Soy una mala persona", "no tengo fuerza de voluntad". Esa voz interna que juzga no motiva a cambiar: empuja de regreso al consumo como único alivio disponible.</p>
+      <p class="card-quote">"Sabía que estaba mal. Por eso lo hacía más. No me sentía merecedor de nada mejor."</p>
+    </div>
+    <div class="emotion-card">
+      <span class="card-icon">🔒</span>
+      <div class="card-tag">La jaula invisible</div>
+      <h3 class="card-emotion-name">El miedo</h3>
+      <p class="card-description">Miedo a sentir sin anestesia. Miedo a fracasar si intenta dejar. Miedo a no saber quién es sin la sustancia o conducta. Miedo al juicio de los demás. El miedo paraliza y convierte el ciclo en un lugar "conocido".</p>
+      <p class="card-quote">"¿Y si lo dejo y sigo sintiéndome igual? Al menos así sé qué esperar."</p>
+    </div>
+    <div class="emotion-card">
+      <span class="card-icon">✨</span>
+      <div class="card-tag">La semilla del cambio</div>
+      <h3 class="card-emotion-name">La esperanza frágil</h3>
+      <p class="card-description">En medio del ciclo, también existe esta emoción. Un destello de "quizás pueda cambiar". Esa esperanza es pequeña, asustada, fácil de aplastar. Pero es real. Y es desde ahí que comienza la recuperación.</p>
+      <p class="card-quote">"Hubo un momento en que pensé: todavía hay algo en mí que quiere vivir diferente."</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT NO ONE SEES -->
+<section class="invisible-section">
+  <h2 class="invisible-title">
+    Lo que nadie ve<br>
+    <span>cuando alguien tiene una adicción</span>
+  </h2>
+  <div class="invisible-list">
+    <div class="invisible-item">
+      <div class="invisible-num">01</div>
+      <div class="invisible-text">
+        <h4>El agotamiento de pelear contra uno mismo</h4>
+        <p>Desde afuera parece que la persona "no quiere dejar". Por dentro está librando una guerra contra sus propios impulsos. Ese desgaste es real e invisible.</p>
+      </div>
+    </div>
+    <div class="invisible-item">
+      <div class="invisible-num">02</div>
+      <div class="invisible-text">
+        <h4>El duelo por quién pudo haber sido</h4>
+        <p>Muchas personas en adicción cargan con el peso de lo que perdieron: oportunidades, relaciones, años de vida. Ese duelo silencioso pocas veces tiene espacio para expresarse.</p>
+      </div>
+    </div>
+    <div class="invisible-item">
+      <div class="invisible-num">03</div>
+      <div class="invisible-text">
+        <h4>La incapacidad de recibir amor sin desconfiar</h4>
+        <p>El ciclo de vergüenza distorsiona la percepción. Cuando alguien ofrece apoyo genuino, la persona puede sentirlo falso o temporal. Aceptar cuidado se vuelve emocionalmente difícil.</p>
+      </div>
+    </div>
+    <div class="invisible-item">
+      <div class="invisible-num">04</div>
+      <div class="invisible-text">
+        <h4>Los momentos de lucidez dolorosa</h4>
+        <p>Momentos en que la persona ve con claridad todo lo que ha perdido. Esa lucidez no siempre lleva al cambio inmediato: a veces el dolor es tan intenso que regresa al ciclo para no sentirla.</p>
+      </div>
+    </div>
+    <div class="invisible-item">
+      <div class="invisible-num">05</div>
+      <div class="invisible-text">
+        <h4>El alivio real que siente, aunque sea breve</h4>
+        <p>La sustancia o conducta funciona emocionalmente, al menos por un tiempo. El cerebro aprendió que eso alivia el dolor. Juzgarlo no ayuda. Comprender ese alivio, sí.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-break">
+  <p class="big-quote">
+    La adicción no es falta de voluntad.<br>Es un intento de sobrevivir emocionalmente<br>con las herramientas que se tenían.
+  </p>
+  <p class="quote-attr">Perspectiva desde la psicología del trauma</p>
+</div>
+
+<!-- PATH FORWARD -->
+<section class="path-section">
+  <p class="section-label" style="text-align:center">La salida del ciclo</p>
+  <h2 class="section-title">Lo que sí puede ayudar</h2>
+  <p class="path-intro">
+    Comprender el ciclo emocional es el primer paso. La recuperación no es solo "dejar de hacer algo", es aprender nuevas formas de estar con las propias emociones.
+  </p>
+  <div class="path-steps">
+    <div class="path-card">
+      <div class="path-icon">🤝</div>
+      <h3 class="path-title">Apoyo sin juicio</h3>
+      <p class="path-desc">El vínculo con personas que no juzgan y sostienen sin condiciones es uno de los factores más poderosos en la recuperación. No hay que enfrentar el ciclo en soledad.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-icon">🧠</div>
+      <h3 class="path-title">Comprensión del dolor original</h3>
+      <p class="path-desc">Trabajar con el dolor o trauma que dio origen al ciclo, no solo con la conducta adictiva. La terapia especializada puede acompañar este proceso.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-icon">🌿</div>
+      <h3 class="path-title">Nuevas estrategias emocionales</h3>
+      <p class="path-desc">Aprender a identificar, tolerar y expresar emociones sin necesitar escapar de ellas. Esto lleva tiempo, práctica y mucha paciencia con uno mismo.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-icon">🕯</div>
+      <h3 class="path-title">Reconstruir la autocompasión</h3>
+      <p class="path-desc">Reemplazar la vergüenza con comprensión hacia uno mismo. No es excusar lo que pasó, es reconocer que toda persona hace lo mejor que puede con lo que tiene.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section class="closing">
+  <h2 class="closing-title">
+    Si estás en el ciclo,<br><em>no estás roto/a.</em>
+  </h2>
+  <p class="closing-body">
+    Estás respondiendo a un dolor real con las herramientas que aprendiste. Eso tiene sentido. Y también es posible aprender otras formas. No en un día, no sin ayuda, pero sí es posible.<br><br>
+    Si conoces a alguien dentro de este ciclo, la mayor ofrenda que puedes darle no es un sermón. Es tu presencia sin juicio.
+  </p>
+
+<!-- QUIZ EVALUACIÓN -->
+<section class="quiz-section" id="autodiagnostico">
+  <p class="section-label">Autoevaluación</p>
+  <h2 class="section-title">¿Cuál es tu relación con el riesgo?</h2>
+  <p class="quiz-intro">
+    Este cuestionario es <strong>anónimo y confidencial</strong>.
+    Ayuda a comprender factores de riesgo y patrones personales. No reemplaza orientación profesional.
+  </p>
+
+  <div class="quiz-container">
+    <div class="quiz-progress" id="progressBar"></div>
+
+    <!-- PREGUNTA 1 -->
+    <div class="quiz-question active">
+      <div class="quiz-q-title">¿Con qué frecuencia consumes alcohol, tabaco o drogas?</div>
+      <div class="quiz-options">
+        <div class="quiz-option">
+          <input type="radio" id="q1_0" name="q1" value="0">
+          <label for="q1_0">Nunca o casi nunca</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q1_1" name="q1" value="1">
+          <label for="q1_1">Ocasionalmente (eventos sociales)</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q1_2" name="q1" value="2">
+          <label for="q1_2">Una o dos veces por semana</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q1_3" name="q1" value="3">
+          <label for="q1_3">Varios días a la semana o diariamente</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 2 -->
+    <div class="quiz-question">
+      <div class="quiz-q-title">¿Has sentido necesidad de aumentar la cantidad para sentir el mismo efecto?</div>
+      <div class="quiz-options">
+        <div class="quiz-option">
+          <input type="radio" id="q2_0" name="q2" value="0">
+          <label for="q2_0">No, nunca</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q2_1" name="q2" value="1">
+          <label for="q2_1">Sí, pero lo controlo fácilmente</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q2_2" name="q2" value="2">
+          <label for="q2_2">Sí, y me preocupa</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q2_3" name="q2" value="3">
+          <label for="q2_3">Sí, y es algo que no puedo controlar</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 3 -->
+    <div class="quiz-question">
+      <div class="quiz-q-title">¿Alguien cercano (familia, amigos) ha expresado preocupación por tu consumo?</div>
+      <div class="quiz-options">
+        <div class="quiz-option">
+          <input type="radio" id="q3_0" name="q3" value="0">
+          <label for="q3_0">No</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q3_1" name="q3" value="1">
+          <label for="q3_1">Sí, pero lo consideré una exageración</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q3_2" name="q3" value="2">
+          <label for="q3_2">Sí, y me hizo reflexionar</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q3_3" name="q3" value="3">
+          <label for="q3_3">Sí, varias personas y estoy en conflicto</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 4 -->
+    <div class="quiz-question">
+      <div class="quiz-q-title">¿Has intentado reducir o dejar de consumir sin lograrlo?</div>
+      <div class="quiz-options">
+        <div class="quiz-option">
+          <input type="radio" id="q4_0" name="q4" value="0">
+          <label for="q4_0">No lo he intentado</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q4_1" name="q4" value="1">
+          <label for="q4_1">Sí, pero fue fácil dejar cuando lo decidí</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q4_2" name="q4" value="2">
+          <label for="q4_2">Sí, lo intento pero vuelvo a caer</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q4_3" name="q4" value="3">
+          <label for="q4_3">Sí, he intentado múltiples veces sin éxito</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 5 -->
+    <div class="quiz-question">
+      <div class="quiz-q-title">¿Experimenta cambios emocionales (ansiedad, tristeza, irritabilidad) cuando no consumes?</div>
+      <div class="quiz-options">
+        <div class="quiz-option">
+          <input type="radio" id="q5_0" name="q5" value="0">
+          <label for="q5_0">No</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q5_1" name="q5" value="1">
+          <label for="q5_1">A veces, algo leve</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q5_2" name="q5" value="2">
+          <label for="q5_2">Sí, con frecuencia</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q5_3" name="q5" value="3">
+          <label for="q5_3">Sí, síntomas severos</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 6 -->
+    <div class="quiz-question">
+      <div class="quiz-q-title">¿Ha habido un cambio en tu desempeño laboral, académico o en relaciones personales?</div>
+      <div class="quiz-options">
+        <div class="quiz-option">
+          <input type="radio" id="q6_0" name="q6" value="0">
+          <label for="q6_0">No, todo está bien</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q6_1" name="q6" value="1">
+          <label for="q6_1">Mínimos cambios</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q6_2" name="q6" value="2">
+          <label for="q6_2">Cambios notables que me afectan</label>
+        </div>
+        <div class="quiz-option">
+          <input type="radio" id="q6_3" name="q6" value="3">
+          <label for="q6_3">Cambios severos, he perdido cosas importantes</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTONES DE NAVEGACIÓN -->
+    <div class="quiz-buttons">
+      <button class="quiz-btn quiz-btn-prev" id="btnPrev" onclick="prevQuestion()" disabled>← Anterior</button>
+      <button class="quiz-btn quiz-btn-next" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="quiz-result" id="quizResult">
+      <div class="result-icon" id="resultIcon">🌱</div>
+      <div class="result-nivel" id="resultNivel">Riesgo Bajo</div>
+      <div class="result-score" id="resultScore">Puntuación: 0/18</div>
+      <div class="result-mensaje" id="resultMensaje"></div>
+      <button class="result-btn" onclick="resetQuiz()">Hacer el quiz nuevamente</button>
+      <p style="margin-top:1.5rem; font-size:0.9rem; color:var(--stone);">
+        💾 Tu resultado ha sido guardado de forma anónima para ayudarnos a mejorar recursos.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section class="recursos-section" id="recursos">
+  <p class="section-label" style="text-align:center">Para seguir explorando</p>
+  <h2 class="section-title">Recursos de apoyo en México</h2>
+  <p class="recursos-intro">
+    Instituciones, líneas de ayuda y centros de atención disponibles en México
+    para quienes buscan acompañamiento — ya sea para uno mismo o para alguien cercano.
+  </p>
+
+  <div class="recursos-grid">
+
+    <div class="recurso-card" style="cursor:default;">
+      <div class="recurso-tipo">Federal · SSA</div>
+      <div class="recurso-nombre">CONADIC</div>
+      <p class="recurso-desc">Comisión Nacional contra las Adicciones. Directorio de Centros de Atención Primaria en Adicciones (CAPA) en todo el país. Atención gratuita.</p>
+      <p style="margin-top:0.8rem; font-size:1rem; color:var(--stone);">📧 conadic@salud.gob.mx</p>
+      <p style="font-size:1rem; color:var(--stone);">📍 Insurgentes Sur 1228, CDMX</p>
+    </div>
+
+    <a class="recurso-card" href="http://www.cij.gob.mx" target="_blank" rel="noopener">
+      <div class="recurso-tipo">Federal · CIJ</div>
+      <div class="recurso-nombre">Centros de Integración Juvenil</div>
+      <p class="recurso-desc">Red nacional con 120 unidades. Ofrecen prevención, tratamiento ambulatorio y rehabilitación. <strong>CIJ Contigo: 55 5212-1212 · WhatsApp: 55 3069-0030</strong></p>
+      <span class="recurso-link">Visitar sitio</span>
+    </a>
+
+    <a class="recurso-card" href="https://www.imss.gob.mx/salud-en-linea/salud-mental" target="_blank" rel="noopener">
+      <div class="recurso-tipo">IMSS · Salud mental</div>
+      <div class="recurso-nombre">IMSS — Salud Mental en Línea</div>
+      <p class="recurso-desc">El Instituto Mexicano del Seguro Social ofrece orientación en salud mental y canalización a servicios de atención a adicciones para derechohabientes.</p>
+      <span class="recurso-link">Visitar sitio</span>
+    </a>
+
+    <a class="recurso-card" href="https://iapa.cdmx.gob.mx/" target="_blank" rel="noopener">
+      <div class="recurso-tipo">CDMX · Salud Mental</div>
+      <div class="recurso-nombre">IAPA — Ciudad de México</div>
+      <p class="recurso-desc">Instituto para la Atención a la Salud Mental y las Adicciones de la CDMX. Atención comunitaria, prevención escolar y ferias de salud mental gratuitas.</p>
+      <span class="recurso-link">Visitar sitio</span>
+    </a>
+
+    <a class="recurso-card" href="https://consaludmental.org/" target="_blank" rel="noopener">
+      <div class="recurso-tipo">OSC · México</div>
+      <div class="recurso-nombre">Consejo Ciudadano de Salud Mental</div>
+      <p class="recurso-desc">Organización de la sociedad civil enfocada en salud mental y adicciones. Directorio de grupos de ayuda mutua y recursos de orientación.</p>
+      <span class="recurso-link">Visitar sitio</span>
+    </a>
+
+    <a class="recurso-card" href="https://www.aamexico.org.mx/" target="_blank" rel="noopener">
+      <div class="recurso-tipo">AA · México</div>
+      <div class="recurso-nombre">Alcohólicos Anónimos México</div>
+      <p class="recurso-desc">Sitio oficial de AA en México con más de 15,000 grupos activos. Permite localizar una reunión presencial o virtual cerca de donde te encuentras.</p>
+      <span class="recurso-link">Visitar sitio</span>
+    </a>
+
+    <div class="recurso-card" style="cursor:default;">
+      <div class="recurso-tipo">Línea directa · 24 horas</div>
+      <div class="recurso-nombre">SAPTEL</div>
+      <p class="recurso-desc">Línea de crisis emocional y orientación psicológica gratuita, disponible las 24 horas del día, los 365 días del año.</p>
+      <p style="margin-top:0.8rem; font-size:1.3rem; font-weight:600; color:var(--moss); font-family:'Cormorant Garamond',serif;">☎ 55 5259-8121</p>
+    </div>
+
+    <div class="recurso-card" style="cursor:default;">
+      <div class="recurso-tipo">Línea directa · CONADIC</div>
+      <div class="recurso-nombre">Línea de la Vida</div>
+      <p class="recurso-desc">Servicio telefónico gratuito y confidencial de orientación, consejería e información sobre adicciones. Operada por la Secretaría de Salud.</p>
+      <p style="margin-top:0.8rem; font-size:1.3rem; font-weight:600; color:var(--moss); font-family:'Cormorant Garamond',serif;">☎ 800 911-2000</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- BIBLIOGRAFÍA -->
+<section class="biblio-section">
+  <p class="biblio-label">Referencias</p>
+  <h2 class="biblio-title">Bibliografía</h2>
+  <div class="biblio-list">
+
+    <div class="biblio-item">
+      <div class="biblio-num">01</div>
+      <p class="biblio-ref">
+        <strong>Secretaría de Salud / CONADIC (2017).</strong> <em>Encuesta Nacional de Consumo de Drogas, Alcohol y Tabaco 2016–2017 (ENCODAT).</em>
+        Instituto Nacional de Psiquiatría Ramón de la Fuente Muñiz.
+        <a href="https://www.gob.mx/salud/conadic/documentos/encodat-2016-2017" target="_blank" rel="noopener">gob.mx/salud/conadic</a>
+      </p>
+    </div>
+
+    <div class="biblio-item">
+      <div class="biblio-num">02</div>
+      <p class="biblio-ref">
+        <strong>Medina-Mora, M. E., Borges, G., Lara, C. et al. (2003).</strong> Prevalencia de trastornos mentales y uso de servicios: resultados de la Encuesta Nacional de Epidemiología Psiquiátrica en México.
+        <em>Salud Mental, 26</em>(4), 1–16.
+        <a href="https://www.inprf-cd.gob.mx/publicaciones/salud_mental/" target="_blank" rel="noopener">inprf-cd.gob.mx</a>
+      </p>
+    </div>
+
+    <div class="biblio-item">
+      <div class="biblio-num">03</div>
+      <p class="biblio-ref">
+        <strong>Instituto Nacional de Psiquiatría Ramón de la Fuente Muñiz (2021).</strong> <em>Modelos de intervención breve para el consumo de sustancias en México.</em>
+        INPRF / Secretaría de Salud.
+        <a href="https://www.inprf.gob.mx" target="_blank" rel="noopener">inprf.gob.mx</a>
+      </p>
+    </div>
+
+    <div class="biblio-item">
+      <div class="biblio-num">04</div>
+      <p class="biblio-ref">
+        <strong>Centros de Integración Juvenil (2022).</strong> <em>Informe de Atención 2022: Estadísticas de consumo de drogas en población atendida.</em>
+        CIJ / Secretaría de Salud.
+        <a href="https://www.cij.gob.mx/Publicaciones/publicaciones.html" target="_blank" rel="noopener">cij.gob.mx</a>
+      </p>
+    </div>
+
+    <div class="biblio-item">
+      <div class="biblio-num">05</div>
+      <p class="biblio-ref">
+        <strong>Villatoro, J., Resendiz, E., Mujica, A. et al. (2017).</strong> Encuesta Nacional de Consumo de Drogas en Estudiantes 2014: Reporte de Drogas.
+        <em>INPRF / SEP / Secretaría de Salud.</em>
+        <a href="https://www.inprf-cd.gob.mx/publicaciones/encuestas_drogas.html" target="_blank" rel="noopener">inprf-cd.gob.mx</a>
+      </p>
+    </div>
+
+    <div class="biblio-item">
+      <div class="biblio-num">06</div>
+      <p class="biblio-ref">
+        <strong>Consejo Nacional de Salud Mental (2018).</strong> <em>Programa de Acción Específico: Salud Mental 2013–2018.</em>
+        Secretaría de Salud de México.
+        <a href="https://www.gob.mx/salud/documentos/programa-de-accion-especifico-salud-mental" target="_blank" rel="noopener">gob.mx/salud</a>
+      </p>
+    </div>
+
+    <div class="biblio-item">
+      <div class="biblio-num">07</div>
+      <p class="biblio-ref">
+        <strong>Borges, G., Medina-Mora, M. E., Wang, P. S. et al. (2007).</strong> Treatment and adequacy of treatment for mental disorders among respondents to the Mexico National Comorbidity Survey.
+        <em>American Journal of Psychiatry, 164</em>(8), 1220–1228.
+        <a href="https://doi.org/10.1176/appi.ajp.2007.06101654" target="_blank" rel="noopener">doi.org/10.1176/appi.ajp.2007.06101654</a>
+      </p>
+    </div>
+
+    <div class="biblio-item">
+      <div class="biblio-num">08</div>
+      <p class="biblio-ref">
+        <strong>CONADIC / Secretaría de Salud (2015).</strong> <em>Norma Oficial Mexicana NOM-028-SSA2-2009: Para la prevención, tratamiento y control de las adicciones.</em>
+        Diario Oficial de la Federación.
+        <a href="https://www.dof.gob.mx/normasOficiales/4135/salud/salud.htm" target="_blank" rel="noopener">dof.gob.mx</a>
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  El ciclo que no se ve &nbsp;·&nbsp; Una mirada al mundo emocional de las adicciones &nbsp;·&nbsp; Con empatía y respeto
+</footer>
+
+<script>
+  // ─── CYCLE DATA ────────────────────────────────────────
+  const steps = [
+    { emotion: "Malestar emocional", body: "El ciclo comienza con una emoción difícil: ansiedad, tristeza, soledad, aburrimiento profundo, estrés, o recuerdos dolorosos que emergen. No siempre es identificable con claridad. A veces es solo una tensión interna que crece y pide ser aliviada. Este malestar no es el problema: es la señal de una necesidad emocional sin cubrir." },
+    { emotion: "El deseo intenso (craving)", body: "El cerebro, que aprendió que existe algo que alivia ese malestar, activa el deseo de manera poderosa. No es una simple preferencia: es una urgencia que ocupa toda la mente. Los pensamientos se llenan de la sustancia o conducta. La racionalidad se reduce. Es biológico, emocional y aprendido al mismo tiempo." },
+    { emotion: "El consumo o conducta adictiva", body: "La persona cede al deseo. En este momento no hay triunfo ni fracaso moral: hay un sistema nervioso siguiendo el camino que conoce para sobrevivir el dolor. Este momento es seguido por una activación neurológica intensa que produce el alivio esperado." },
+    { emotion: "El alivio temporal", body: "Y funciona. Eso es lo más importante para entender la adicción: el alivio es real. Por minutos u horas, el malestar desaparece, el dolor se silencia, hay una sensación de calma o euforia. El cerebro aprende y reafirma: esto funciona. Así se consolida el ciclo." },
+    { emotion: "Culpa, vergüenza y promesas", body: "Cuando el efecto pasa, llega la autopunición. \"No debería haberlo hecho\", \"soy débil\", \"voy a parar de una vez\". Esta vergüenza es comprensible, pero contraproducente: no impulsa el cambio sostenido. En cambio, genera más malestar emocional, que es exactamente el punto de partida del ciclo." },
+    { emotion: "El retorno al inicio", body: "La vergüenza y el malestar post-consumo actúan como nuevo detonante emocional. El ciclo no necesita pausa: la culpa de haber consumido puede ser tan dolorosa como lo que lo inició, y el único alivio conocido es... el mismo que causó la culpa. Así el ciclo se retroalimenta y se hace más profundo con el tiempo." }
+  ];
+
+  function showDetail(index) {
+    const detail = document.getElementById('cycleDetail');
+    document.getElementById('detailEmotion').textContent = steps[index].emotion;
+    document.getElementById('detailBody').textContent = steps[index].body;
+    detail.classList.add('visible');
+    detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ─── SCROLL REVEAL ─────────────────────────────────────
+  const items = document.querySelectorAll('.invisible-item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('revealed'), 100);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  items.forEach(item => observer.observe(item));
+
+  // ─── QUIZ FUNCTIONALITY ───────────────────────────────
+  let currentQuestion = 0;
+  const totalQuestions = 6;
+  const answers = {};
+
+  function initQuiz() {
+    // Crear barra de progreso
+    const progressBar = document.getElementById('progressBar');
+    for (let i = 0; i < totalQuestions; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'progress-bar' + (i === 0 ? ' active' : '');
+      progressBar.appendChild(bar);
+    }
+    updateQuizUI();
+  }
+
+  function showQuestion(index) {
+    const questions = document.querySelectorAll('.quiz-question');
+    questions.forEach((q, i) => {
+      q.classList.toggle('active', i === index);
+    });
+    updateProgressBar();
+    updateButtons();
+  }
+
+  function updateProgressBar() {
+    const bars = document.querySelectorAll('.progress-bar');
+    bars.forEach((bar, i) => {
+      bar.classList.toggle('active', i <= currentQuestion);
+    });
+  }
+
+  function updateButtons() {
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    btnPrev.disabled = currentQuestion === 0;
+    btnNext.textContent = currentQuestion === totalQuestions - 1 ? 'Ver resultado →' : 'Siguiente →';
+  }
+
+  function updateQuizUI() {
+    showQuestion(currentQuestion);
+  }
+
+  function nextQuestion() {
+    const currentAnswer = document.querySelector(`input[name="q${currentQuestion + 1}"]:checked`);
+    if (!currentAnswer) {
+      alert('Por favor selecciona una respuesta');
+      return;
+    }
+    answers[currentQuestion + 1] = parseInt(currentAnswer.value);
+    
+    if (currentQuestion < totalQuestions - 1) {
+      currentQuestion++;
+      updateQuizUI();
+    } else {
+      showResult();
+    }
+  }
+
+  function prevQuestion() {
+    if (currentQuestion > 0) {
+      currentQuestion--;
+      updateQuizUI();
+    }
+  }
+
+  function showResult() {
+    const score = Object.values(answers).reduce((a, b) => a + b, 0);
+    const maxScore = totalQuestions * 3;
+    const percentage = (score / maxScore) * 100;
+
+    let nivel, icon, mensaje;
+
+    if (percentage < 25) {
+      nivel = '🌱 Riesgo Muy Bajo';
+      icon = '🌱';
+      mensaje = '<strong>¡Muy bien!</strong> Tus patrones de consumo sugieren un riesgo muy bajo. Mantén estos hábitos saludables y continúa reflexionando sobre tu relación con sustancias.';
+    } else if (percentage < 50) {
+      nivel = '⚠️ Riesgo Bajo-Moderado';
+      icon = '⚠️';
+      mensaje = '<strong>Atención.</strong> Hay algunos factores que podrían aumentar el riesgo. Considera reflexionar sobre patrones y buscar apoyo si lo necesitas. Los recursos en esta página pueden ayudarte.';
+    } else if (percentage < 75) {
+      nivel = '🔴 Riesgo Moderado-Alto';
+      icon = '🔴';
+      mensaje = '<strong>Es importante actuar.</strong> Tus respuestas sugieren un riesgo significativo. Te recomendamos contactar a un profesional o llamar a una línea de apoyo. <strong>Línea de la Vida: 800 911-2000</strong> está disponible 24/7.';
+    } else {
+      nivel = '🚨 Riesgo Muy Alto';
+      icon = '🚨';
+      mensaje = '<strong>Necesitas apoyo profesional ahora.</strong> Tus respuestas indican una situación que requiere intervención inmediata. No estás solo. <strong>Llama a Línea de la Vida: 800 911-2000</strong> o visita un Centro de Atención Primaria en Adicciones (CAPA) cerca de ti.';
+    }
+
+    document.getElementById('resultIcon').textContent = icon;
+    document.getElementById('resultNivel').textContent = nivel;
+    document.getElementById('resultScore').textContent = `Puntuación: ${score}/${maxScore}`;
+    document.getElementById('resultMensaje').innerHTML = mensaje;
+
+    // Guardar resultado en BD
+    saveQuizResult(score, maxScore, nivel);
+
+    // Mostrar resultado
+    document.querySelectorAll('.quiz-question').forEach(q => q.classList.remove('active'));
+    document.getElementById('quizResult').classList.add('show');
+    document.querySelector('.quiz-buttons').style.display = 'none';
+  }
+
+  function saveQuizResult(score, maxScore, nivel) {
+    const data = {
+      score: score,
+      maxScore: maxScore,
+      nivel: nivel,
+      answers: answers,
+      timestamp: new Date().toISOString()
+    };
+
+    // Enviar a servidor PHP
+    fetch('procesar_quiz.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .catch(err => console.log('Resultado guardado localmente'));
+  }
+
+  function resetQuiz() {
+    currentQuestion = 0;
+    Object.keys(answers).forEach(key => delete answers[key]);
+    document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
+    document.getElementById('quizResult').classList.remove('show');
+    document.querySelector('.quiz-buttons').style.display = 'flex';
+    updateQuizUI();
+  }
+
+  // Inicializar quiz cuando carga la página
+  document.addEventListener('DOMContentLoaded', initQuiz);
+
+  // ─── NAVBAR BEHAVIOR ──────────────────────────────
+  const navbar   = document.getElementById('navbar');
+  const toggle   = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  const allLinks = document.querySelectorAll('[data-target]');
+
+  function scrollToSection(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const offset = navbar.offsetHeight + 8;
+    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+
+  // scroll: añadir sombra y marcar sección activa
+  const sections = ['inicio','ciclo','emociones','autodiagnostico','recursos'];
+
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - 100) current = id;
+    });
+
+    allLinks.forEach(link => {
+      link.classList.toggle('active', link.dataset.target === current);
+    });
+  });
+
+  // hamburger toggle
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  });
+
+  // clic en enlace: scroll + cerrar menú
+  allLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      scrollToSection(link.dataset.target);
+      toggle.classList.remove('open');
+      navLinks.classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
